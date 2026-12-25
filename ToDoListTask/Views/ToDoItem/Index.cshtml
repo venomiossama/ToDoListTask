@@ -1,0 +1,89 @@
+﻿@model IEnumerable<ToDoListTask.Models.Task>
+@{
+    ViewData["Title"] = "TodoItem List";
+}
+
+<div class="content-card">
+    <h2 class="fw-bold mb-3">TodoItem List</h2>
+
+    <div class="mb-3">
+        <a asp-action="Create" class="btn btn-primary">Add New Task</a>
+    </div>
+
+    <!-- Search by Deadline -->
+    <form method="get" asp-action="Index" class="d-flex align-items-center gap-2 mb-3">
+        <input type="date" name="deadline" value="@ViewBag.Deadline" class="form-control" style="max-width: 220px;" />        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <!-- Tasks Table -->
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Deadline</th>
+                    <th>File</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var isUrgent = (item.DeadLine - DateTime.Now).TotalHours <= 24;
+                    <tr class="@(isUrgent ? "row-urgent" : "")">
+                        <td>@item.Title</td>
+                        <td>@item.Description</td>
+                        <td>@item.DeadLine</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.File))
+                            {
+                                <a asp-action="Download" asp-route-id="@item.ID" class="btn btn-success btn-sm">Download</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No File</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Update" asp-route-id="@item.ID" class="btn btn-warning btn-sm me-1">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.ID" class="btn btn-danger btn-sm btn-delete">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav class="mt-4 d-flex justify-content-center">
+            <ul class="pagination mb-0">
+                <!-- زرار Previous -->
+                <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(ViewBag.CurrentPage - 1)"
+                       asp-route-deadline="@ViewBag.Deadline">Previous</a>
+                </li>
+
+                <!-- أرقام الصفحات -->
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@i"
+                           asp-route-deadline="@ViewBag.Deadline">@i</a>
+                    </li>
+                }
+
+                <!-- زرار Next -->
+                <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(ViewBag.CurrentPage + 1)"
+                       asp-route-deadline="@ViewBag.Deadline">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
